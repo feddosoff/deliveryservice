@@ -1,4 +1,28 @@
-# Food Bundle Dispatch Service
+﻿# Food Bundle Dispatch Service
+
+[![CI](https://github.com/feddosoff/deliveryservice/actions/workflows/ci.yml/badge.svg)](https://github.com/feddosoff/deliveryservice/actions/workflows/ci.yml)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](requirements.txt)
+[![License: PolyForm Noncommercial](https://img.shields.io/badge/License-PolyForm%20NC%201.0.0-orange.svg)](LICENSE)
+
+A **multi-pickup, single-dropoff food delivery dispatch microservice** built with **FastAPI + Pydantic v2** — synchronizing 2–3 kitchens (ire_at), enforcing freshness SLAs, recommending add-on merchants by user habits, and surfacing missed-bundle corridors as dark-kitchen expansion signals.
+
+## Highlights
+- **Multi-pickup route planner (pp/planner.py):** selects courier + stop order (1–3 pickups) respecting detour budget (max_detour_min = 7.0), freshness SLAs (max_food_wait_min + per-merchant max_freshness_min), kitchen ire_at_min synchronization, courier wait cap, and hot/cold thermal bag partitioning.
+- **Habit-based recommender (pp/recommender.py):** learns frequent user merchant pairs (with global co-occurrence fallback for cold starts), offers free add-on stops inside a 10-min post-checkout window, and logs infeasible favorites as missed bundles.
+- **Expansion-demand analytics (GET /analytics/expansion-signals):** aggregates missed bundles into corridor coordinates for opening new kitchens / partner merchants.
+- **Full bundle lifecycle:** plan, create (409 on SLA violation), free add-merchant window, kitchen-delay replanning, and partial suborder cancellation without dropping the remaining stops.
+- **Safe structured JSON logging:** logs X-Request-ID, HTTP status, duration, and body-size metadata (never secrets or tokens).
+
+## Quick Start & Tests
+`ash
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+pytest -v   # 12 unit & API tests
+`
+
+---
+
+## Подробное описание (RU)
 
 Микросервис для **мультизаказа еды из 2–3 ресторанов одним курьером** с синхронизацией кухонь (`fire_at`), контролем свежести, персональными рекомендациями по привычкам пользователя и аналитикой для расширения сети точек.
 
@@ -45,4 +69,5 @@
 - Для **коммерческого использования** необходимо получить отдельное разрешение/лицензию у автора ([feddosoff](https://github.com/feddosoff)).
 
 Required Notice: Copyright 2026 feddosoff (https://github.com/feddosoff)
+
 
